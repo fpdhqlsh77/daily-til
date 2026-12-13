@@ -1,0 +1,35 @@
+name: Daily grass
+
+on:
+  schedule:
+    # 매일 한국 시간 오후 9시 17분 (UTC 12:17)
+    - cron: "17 12 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  commit:
+    runs-on: ubuntu-latest
+    env:
+      TZ: Asia/Seoul
+      TZ_NAME: Asia/Seoul
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Write today's tip
+        run: python scripts/daily.py
+
+      - name: Commit and push
+        run: |
+          git config user.name "fpdhqlsh77"
+          git config user.email "261662296+fpdhqlsh77@users.noreply.github.com"
+          git add logs
+          git diff --cached --quiet && echo "nothing to commit" && exit 0
+          git commit -m "docs: $(date +%Y-%m-%d) 오늘의 개발 팁"
+          git push
